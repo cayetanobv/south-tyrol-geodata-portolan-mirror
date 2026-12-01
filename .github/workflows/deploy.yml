@@ -1,9 +1,8 @@
 name: deploy
-# Publishes the metadata tree to the bucket every time main changes (pull requests merged; main is protected).
+# Manual only: the GCP_SA_KEY secret has been removed, so publishing runs from a maintainer's machine
+# (see REPOSITORY.md). To publish from CI again, restore the secret and add back `push: branches: [main]`.
 # Auth: a key of the service account south-tyrol-mirror-ci@cartobq (storage.objectAdmin on this bucket only), stored as the GCP_SA_KEY secret.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install the Portolan CLI and validator
-        run: pip install "portolan-cli>=0.8.0,<0.9.0" "rashid>=0.1.8,<0.2.0"
+        run: pip install "portolan-cli>=0.8.0,<0.9.0" && pip install "rashid>=0.5.1,<0.6.0"
       - name: Validate the metadata tree before publishing (data files live in the bucket, not in git)
         run: rashid check . --schema --no-data
       - name: Authenticate to Google Cloud (service-account key from the GCP_SA_KEY secret)
